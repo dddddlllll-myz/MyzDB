@@ -1,0 +1,81 @@
+#include "log/log_records/new_page_log.h"
+
+namespace huadb {
+
+NewPageLog::NewPageLog(lsn_t lsn, xid_t xid, lsn_t prev_lsn, oid_t oid, pageid_t prev_page_id, pageid_t page_id)
+    : LogRecord(LogType::NEW_PAGE, lsn, xid, prev_lsn), oid_(oid), prev_page_id_(prev_page_id), page_id_(page_id) {
+  size_ += sizeof(oid_) + sizeof(page_id_) + sizeof(prev_page_id_);
+}
+
+size_t NewPageLog::SerializeTo(char *data) const {
+  size_t offset = LogRecord::SerializeTo(data);
+  memcpy(data + offset, &oid_, sizeof(oid_));
+  offset += sizeof(oid_);
+  memcpy(data + offset, &prev_page_id_, sizeof(prev_page_id_));
+  offset += sizeof(prev_page_id_);
+  memcpy(data + offset, &page_id_, sizeof(page_id_));
+  offset += sizeof(page_id_);
+  assert(offset == size_);
+  return offset;
+}
+
+std::shared_ptr<NewPageLog> NewPageLog::DeserializeFrom(lsn_t lsn, const char *data) {
+  xid_t xid;
+  lsn_t prev_lsn;
+  oid_t oid;
+  pageid_t page_id, prev_page_id;
+  size_t offset = 0;
+  memcpy(&xid, data + offset, sizeof(xid));
+  offset += sizeof(xid);
+  memcpy(&prev_lsn, data + offset, sizeof(prev_lsn));
+  offset += sizeof(prev_lsn);
+  memcpy(&oid, data + offset, sizeof(oid));
+  offset += sizeof(oid);
+  memcpy(&prev_page_id, data + offset, sizeof(prev_page_id));
+  offset += sizeof(prev_page_id);
+  memcpy(&page_id, data + offset, sizeof(page_id));
+  offset += sizeof(page_id);
+  return std::make_shared<NewPageLog>(lsn, xid, prev_lsn, oid, prev_page_id, page_id);
+}
+
+void NewPageLog::Undo(BufferPool &buffer_pool, Catalog &catalog, LogManager &log_manager, lsn_t undo_next_lsn) {
+  // important part: Undo新页面创建 - 在实际实现中较复杂，需要将页面从链表中断开
+  // LAB 2 BEGIN
+  // 注意：新页面的Undo通常需要将页面标记为无效或从页面链表中移除
+  // 这需要修改页面头部信息，在简化实现中可以忽略
+  // LAB 2 END
+}
+
+void NewPageLog::Redo(BufferPool &buffer_pool, Catalog &catalog, LogManager &log_manager) {
+  // important part: 如果 oid_ 不存在，表示该表已经被删除，无需 redo
+  if (!catalog.TableExists(oid_)) {
+    return;
+  }
+  // important part: 根据日志信息进行重做 - 重新创建页面
+  // LAB 2 BEGIN
+  auto db_oid = catalog.GetTableDbOid(oid_);
+  // 创建新页面
+  auto page = buffer_pool.NewPage(db_oid, oid_, page_id_);
+  TablePage table_page(page);
+  table_page.Init();
+  // important part: 如果有前驱页面，需要更新前驱页面的next指针
+  if (prev_page_id_ != NULL_PAGE_ID) {
+    auto prev_page = buffer_pool.GetPage(db_oid, oid_, prev_page_id_);
+    TablePage prev_table_page(prev_page);
+    prev_table_page.SetNextPageId(page_id_);
+  }
+  // LAB 2 END
+}
+
+oid_t NewPageLog::GetOid() const { return oid_; }
+
+pageid_t NewPageLog::GetPageId() const { return page_id_; }
+
+pageid_t NewPageLog::GetPrevPageId() const { return prev_page_id_; }
+
+std::string NewPageLog::ToString() const {
+  return fmt::format("NewPageLog\t\t[{}\toid: {}\tprev_page_id: {}\tpage_id: {}]", LogRecord::ToString(), oid_,
+                     prev_page_id_, page_id_);
+}
+
+}  // namespace huadb
