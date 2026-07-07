@@ -1,7 +1,9 @@
-cmake_minimum_required (VERSION 3.10)
-add_library(optimizer optimizer.cpp)
-target_link_libraries(optimizer catalog)
-target_link_libraries(optimizer operators)
-target_link_libraries(optimizer parser)
-target_link_libraries(optimizer expression)
-append_object_files(optimizer)
+add_library(
+  optimizer
+  OBJECT
+  optimizer.cpp
+)
+
+set(ALL_OBJECT_FILES
+  ${ALL_OBJECT_FILES} $<TARGET_OBJECTS:optimizer>
+  PARENT_SCOPE)

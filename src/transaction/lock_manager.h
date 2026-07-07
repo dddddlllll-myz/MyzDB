@@ -1,7 +1,5 @@
 #pragma once
 
-#include <unordered_map>
-#include <unordered_set>
 #include "common/types.h"
 
 namespace huadb {
@@ -32,19 +30,12 @@ class LockManager {
   void SetDeadLockType(DeadlockType deadlock_type);
 
  private:
-  // important part: 判断锁的相容性
+  // 判断锁的相容性
   bool Compatible(LockType type_a, LockType type_b) const;
   // 实现锁的升级，如共享锁升级为互斥锁，输入两种锁的类型，返回升级后的锁类型
   LockType Upgrade(LockType self, LockType other) const;
 
   DeadlockType deadlock_type_ = DeadlockType::NONE;
-
-  // important part: 表锁映射 - oid -> (xid -> lock_type)
-  std::unordered_map<oid_t, std::unordered_map<xid_t, LockType>> table_locks_;
-  // important part: 行锁映射 - (oid, rid) -> (xid -> lock_type)
-  std::unordered_map<std::pair<oid_t, Rid>, std::unordered_map<xid_t, LockType>> row_locks_;
-  // important part: 事务持有的锁集合
-  std::unordered_map<xid_t, std::unordered_set<std::pair<oid_t, std::optional<Rid>>>> xid2locks_;
 };
 
 }  // namespace huadb

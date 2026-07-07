@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/shell.dir/shell.cpp.o -o ../../bin/shell  ../../lib/libhuadb.a ../../lib/liblinenoise.a ../../lib/libduckdb_pg_query.a ../../lib/libfort.a ../../lib/libfmt.a 

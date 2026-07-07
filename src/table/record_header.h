@@ -11,12 +11,19 @@ static constexpr db_size_t RECORD_HEADER_SIZE = sizeof(bool) + sizeof(xid_t) + s
 
 class RecordHeader {
   friend class Record;
+  friend class TablePage;
 
  public:
   db_size_t SerializeTo(char *data) const;
   db_size_t DeserializeFrom(const char *data);
 
   std::string ToString() const;
+
+  // Setter methods for private members
+  void SetDeleted(bool deleted) { deleted_ = deleted; }
+  void SetXmin(xid_t xid) { xmin_ = xid; }
+  void SetXmax(xid_t xid) { xmax_ = xid; }
+  void SetCid(cid_t cid) { cid_ = cid; }
 
  private:
   // LAB 1: 记录是否删除

@@ -1,5 +1,7 @@
 #include "log/log_records/new_page_log.h"
 
+#include "table/table_page.h"
+
 namespace huadb {
 
 NewPageLog::NewPageLog(lsn_t lsn, xid_t xid, lsn_t prev_lsn, oid_t oid, pageid_t prev_page_id, pageid_t page_id)
@@ -53,7 +55,7 @@ void NewPageLog::Redo(BufferPool &buffer_pool, Catalog &catalog, LogManager &log
   }
   // important part: 根据日志信息进行重做 - 重新创建页面
   // LAB 2 BEGIN
-  auto db_oid = catalog.GetTableDbOid(oid_);
+  auto db_oid = catalog.GetDatabaseOid(oid_);
   // 创建新页面
   auto page = buffer_pool.NewPage(db_oid, oid_, page_id_);
   TablePage table_page(page);

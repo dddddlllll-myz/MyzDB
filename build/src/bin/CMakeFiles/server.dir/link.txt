@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/server.dir/server.cpp.o -o ../../bin/server  ../../lib/libhuadb.a ../../lib/libduckdb_pg_query.a ../../lib/libfort.a ../../lib/libfmt.a 

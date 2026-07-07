@@ -35,8 +35,8 @@ std::shared_ptr<Record> LimitExecutor::Next() {
 
   limit--;
   if (limit == 0) {
-    // 标记已返回足够记录，下次返回nullptr
-    plan_->limit_count_ = 0;
+    // 下次返回nullptr
+    return nullptr;
   }
 
   return record;

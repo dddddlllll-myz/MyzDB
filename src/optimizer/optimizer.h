@@ -3,6 +3,7 @@
 #include <vector>
 #include "catalog/catalog.h"
 #include "operators/operator.h"
+#include "operators/expressions/expression.h"
 
 namespace huadb {
 

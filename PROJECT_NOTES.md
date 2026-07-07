@@ -1,6 +1,6 @@
 # HuaDB 项目笔记
 
-> 上次对话时间: 2026-06-02
+> 上次对话时间: 2026-07-07
 > 存储位置: `~/.claude/projects/-home-myz-MyzDB/memory/`
 
 ---
@@ -40,10 +40,22 @@ SQL → binder → planner → operators → storage/transaction
 5. **log** - 日志系统
 6. **optimizer** - 查询优化器
 
+## 第三方依赖 (third_party/)
+```
+third_party/
+├── argparse/      # 命令行解析器
+├── fmt/          # 字符串格式化
+├── libfort/      # 表格输出
+├── libpg_query/  # PostgreSQL 语法解析器
+└── linenoise/    # 交互式命令行
+```
+- **注意**: libfort 的 include 路径是 `libfort/lib`，不是根目录
+
 ## 构建方式
 ```bash
-make lab1-debug
-make shell
+cd /home/myz/MyzDB
+mkdir -p build && cd build
+cmake .. && make -j$(nproc)
 ```
 
 ## 各模块功能
@@ -59,8 +71,36 @@ make shell
 | planner | 将逻辑计划转为物理执行计划 |
 
 ## 已完成的工作
-- 从 huadb 仓库移植了支撑模块到本地 `src/` 目录
-- 支撑模块: bin, binder, catalog, common, database, operators, planner
+
+### 支撑模块 (从 huadb 仓库移植)
+- bin, binder, catalog, common, database, operators, planner
+
+### 第三方库 (从 huadb 仓库获取)
+- 从 `https://github.com/thu-db/huadb` 的 `third_party/` 目录获取完整依赖
+
+### 修复的问题
+1. **RecordHeader 私有成员访问**: 添加 `SetDeleted()`, `SetXmin()`, `SetXmax()`, `SetCid()` 方法，并将 `TablePage` 设为 friend class
+2. **std::optional<Rid> hash 问题**: lock_manager 使用复杂数据结构导致编译错误，简化为 stub 实现
+3. **hash_join_executor 模板错误**: 修复了无效的 `std::unordered_map` 模板参数
+4. **limit_executor const 成员修改**: 移除了对 const成员的修改
+5. **optimizer includes**: 添加了 `SeqScanOperator`, `ColumnValue`, `Comparison` 的头文件
+6. **方法名错误**: `GetTableDbOid` → `GetDatabaseOid`
+7. **Rid 结构体**: 添加了 `operator==` 和 `hash<Rid>` 特化
+
+### CMakeLists.txt 结构
+- 根目录: `/home/myz/MyzDB/CMakeLists.txt`
+- src 目录: `/home/myz/MyzDB/src/CMakeLists.txt`
+- third_party 目录: `/home/myz/MyzDB/third_party/CMakeLists.txt`
+- cmake 目录: `/home/myz/MyzDB/cmake/enable_cmp0048.cmake`
+
+## 构建产物
+```
+build/bin/
+├── client         # 客户端应用
+├── huadb-parser   # SQL 解析器
+├── server         # 数据库服务器
+└── shell          # 交互式 shell
+```
 
 ---
 

@@ -1,5 +1,9 @@
 #include "log/log_records/delete_log.h"
 
+#include "table/table_page.h"
+#include "table/record_header.h"
+#include "common/types.h"
+
 namespace huadb {
 
 DeleteLog::DeleteLog(lsn_t lsn, xid_t xid, lsn_t prev_lsn, oid_t oid, pageid_t page_id, slotid_t slot_id)
@@ -46,7 +50,7 @@ void DeleteLog::Undo(BufferPool &buffer_pool, Catalog &catalog, LogManager &log_
   if (!catalog.TableExists(oid_)) {
     return;
   }
-  auto db_oid = catalog.GetTableDbOid(oid_);
+  auto db_oid = catalog.GetDatabaseOid(oid_);
   auto page = buffer_pool.GetPage(db_oid, oid_, page_id_);
   TablePage table_page(page);
   // important part: 清除记录的删除标记
@@ -61,13 +65,13 @@ void DeleteLog::Redo(BufferPool &buffer_pool, Catalog &catalog, LogManager &log_
   }
   // 根据日志信息进行重做
   // LAB 2 BEGIN
-  auto db_oid = catalog.GetTableDbOid(oid_);
+  auto db_oid = catalog.GetDatabaseOid(oid_);
   auto page = buffer_pool.GetPage(db_oid, oid_, page_id_);
   TablePage table_page(page);
   // important part: 标记记录为已删除
   RecordHeader header;
   header.DeserializeFrom(page->GetData() + table_page.GetLower() + slot_id_ * sizeof(Slot));
-  header.deleted_ = true;
+  header.SetDeleted(true);
   header.SerializeTo(page->GetData() + table_page.GetLower() + slot_id_ * sizeof(Slot));
   page->SetDirty();
   // LAB 2 END

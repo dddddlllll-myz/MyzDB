@@ -1,7 +1,10 @@
 #include "optimizer/optimizer.h"
 
 #include "operators/filter_operator.h"
+#include "operators/seqscan_operator.h"
 #include "operators/expressions/logic.h"
+#include "operators/expressions/column_value.h"
+#include "operators/expressions/comparison.h"
 
 namespace huadb {
 
